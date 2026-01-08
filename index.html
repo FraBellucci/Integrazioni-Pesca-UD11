@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timeline MOB - UD11</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            background: white;
+            width: 800px;
+            height: 550px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-restart {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-restart:hover {
+            background: #45a049;
+        }
+
+        .btn-close {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-close:hover {
+            background: #da190b;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .page {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        /* INTRO PAGE */
+        .intro-page {
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .intro-page h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .intro-page p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            max-width: 600px;
+        }
+
+        .intro-page ul {
+            text-align: left;
+            max-width: 500px;
+            margin: 20px auto;
+            color: #666;
+        }
+
+        .intro-page li {
+            margin: 8px 0;
+        }
+
+        .start-btn {
+            margin-top: 20px;
+            padding: 12px 40px;
+            font-size: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* GAME PAGE */
+        .game-page {
+            padding: 15px;
+        }
+
+        .phase-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .phase-header h2 {
+            color: #1e3c72;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .phase-header p {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .game-area {
+            display: flex;
+            gap: 15px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .cards-pool {
+            flex: 1;
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .cards-pool h3 {
+            font-size: 14px;
+            color: #1e3c72;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .event-card {
+            background: white;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            cursor: move;
+            font-size: 12px;
+            line-height: 1.4;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .event-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .event-card.dragging {
+            opacity: 0.5;
+        }
+
+        .event-card.placed {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .timeline-area {
+            flex: 1.2;
+            background: #e3f2fd;
+            border-radius: 8px;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .timeline-area h3 {
+            font-size: 14px;
+            color: #1e3c72;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .drop-slot {
+            background: white;
+            border: 2px dashed #90caf9;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+            min-height: 50px;
+            max-height: 50px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            transition: all 0.3s;
+            overflow: hidden;
+        }
+
+        .drop-slot::before {
+            content: attr(data-number);
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: #1e3c72;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .drop-slot.has-card {
+            border-style: solid;
+            border-color: #1e3c72;
+            padding-left: 45px;
+        }
+
+        .drop-slot.drag-over {
+            background: #bbdefb;
+            border-color: #1e3c72;
+        }
+
+        .drop-slot .event-card {
+            width: 100%;
+            margin: 0;
+            cursor: grab;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .btn-verify {
+            padding: 10px 30px;
+            background: #4CAF50;
+            color: white;
+            font-size: 14px;
+        }
+
+        .btn-verify:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-next {
+            padding: 10px 30px;
+            background: #2196F3;
+            color: white;
+            font-size: 14px;
+        }
+
+        /* FEEDBACK */
+        .feedback-area {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .feedback-area.show {
+            display: block;
+        }
+
+        .feedback-area.correct {
+            background: #c8e6c9;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .feedback-area.partial {
+            background: #fff9c4;
+            border-left: 4px solid #FFC107;
+        }
+
+        .feedback-area h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .feedback-area.correct h3 {
+            color: #2e7d32;
+        }
+
+        .feedback-area.partial h3 {
+            color: #f57c00;
+        }
+
+        .feedback-list {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .feedback-list li {
+            margin: 5px 0;
+        }
+
+        .feedback-list .correct-order {
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        .feedback-list .wrong-order {
+            color: #d32f2f;
+            font-weight: 600;
+        }
+
+        /* RESULT PAGE */
+        .result-page {
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .result-page h2 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .result-page.pass h2 {
+            color: #4CAF50;
+        }
+
+        .result-page.fail h2 {
+            color: #FFC107;
+        }
+
+        .result-stats {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            max-width: 500px;
+        }
+
+        .result-stats p {
+            margin: 10px 0;
+            font-size: 16px;
+            color: #555;
+        }
+
+        .result-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⏱️ UD11 - Timeline MOB (Man Overboard)</h1>
+            <div class="btn-group">
+                <button class="btn-restart" onclick="location.reload()">🔄 Ricomincia</button>
+                <button class="btn-close" onclick="window.close()">✕ Torna al Corso</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- INTRO PAGE -->
+            <div class="page intro-page active">
+                <h2>🎯 Obiettivo del Gioco</h2>
+                <p>Durante un'emergenza "Uomo a Mare" ogni secondo conta. La sequenza corretta delle azioni può fare la differenza tra vita e morte.</p>
+                <p><strong>Il tuo compito:</strong> Riordina gli eventi della procedura MOB trascinandoli sulla timeline nell'ordine corretto.</p>
+                
+                <ul>
+                    <li>📋 <strong>Fase 1:</strong> Azioni Immediate (0-60 secondi)</li>
+                    <li>📋 <strong>Fase 2:</strong> Manovre di Recupero (fase operativa)</li>
+                    <li>🎓 Riferimenti normativi SOLAS e procedure marittime</li>
+                    <li>⏱️ Impara la sequenza salvavita corretta</li>
+                </ul>
+
+                <button class="start-btn" onclick="startPhase1()">🚢 Inizia Fase 1</button>
+            </div>
+
+            <!-- PHASE 1 PAGE -->
+            <div class="page game-page" id="phase1Page">
+                <div class="phase-header">
+                    <h2>📍 FASE 1: Azioni Immediate (0-60 secondi)</h2>
+                    <p>Trascina gli eventi sulla timeline nell'ordine corretto</p>
+                </div>
+
+                <div class="game-area">
+                    <div class="cards-pool">
+                        <h3>🎴 Eventi da ordinare</h3>
+                        <div id="phase1Cards"></div>
+                    </div>
+
+                    <div class="timeline-area">
+                        <h3>⏱️ Timeline (trascina qui)</h3>
+                        <div id="phase1Timeline"></div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn-verify" id="verifyPhase1" onclick="verifyPhase1()" disabled>✓ Verifica Sequenza</button>
+                </div>
+
+                <div class="feedback-area" id="feedback1"></div>
+            </div>
+
+            <!-- PHASE 2 PAGE -->
+            <div class="page game-page" id="phase2Page">
+                <div class="phase-header">
+                    <h2>🚤 FASE 2: Manovre di Recupero</h2>
+                    <p>Continua ordinando le azioni operative di salvataggio</p>
+                </div>
+
+                <div class="game-area">
+                    <div class="cards-pool">
+                        <h3>🎴 Eventi da ordinare</h3>
+                        <div id="phase2Cards"></div>
+                    </div>
+
+                    <div class="timeline-area">
+                        <h3>⏱️ Timeline (trascina qui)</h3>
+                        <div id="phase2Timeline"></div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn-verify" id="verifyPhase2" onclick="verifyPhase2()" disabled>✓ Verifica Sequenza</button>
+                </div>
+
+                <div class="feedback-area" id="feedback2"></div>
+            </div>
+
+            <!-- RESULT PAGE -->
+            <div class="page result-page">
+                <h2 id="resultTitle"></h2>
+                <div class="result-stats">
+                    <p><strong>Fase 1 (Azioni Immediate):</strong> <span id="score1">0</span>/5</p>
+                    <p><strong>Fase 2 (Manovre Recupero):</strong> <span id="score2">0</span>/5</p>
+                    <p><strong>Totale:</strong> <span id="scoreTotal">0</span>/10</p>
+                    <p><strong>Percentuale:</strong> <span id="scorePercent">0</span>%</p>
+                    <p id="resultMessage"></p>
+                </div>
+                <div class="result-buttons">
+                    <button class="btn-restart" onclick="location.reload()">🔄 Ricomincia</button>
+                    <button class="btn-close" onclick="window.close()">✕ Torna al Corso</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const phase1Events = [
+            { id: 1, text: "Caduta in mare di un membro dell'equipaggio", order: 1 },
+            { id: 2, text: 'Grido immediato "UOMO A MARE!" da testimone oculare', order: 2 },
+            { id: 3, text: "Lancio salvagente anulare verso la persona in acqua", order: 3 },
+            { id: 4, text: "Attivazione pulsante MOB su GPS/plotter per registrare posizione", order: 4 },
+            { id: 5, text: "Allarme generale: 7 colpi brevi + 1 lungo", order: 5 }
+        ];
+
+        const phase2Events = [
+            { id: 6, text: "Designazione vedetta per mantenere contatto visivo costante", order: 6 },
+            { id: 7, text: "Manovra di avvicinamento (Williamson o Scharnow)", order: 7 },
+            { id: 8, text: "Preparazione mezzi di recupero (scala, rete, paranco)", order: 8 },
+            { id: 9, text: "Recupero fisico della persona dall'acqua", order: 9 },
+            { id: 10, text: "Primo soccorso: controllo ABC, trattamento ipotermia", order: 10 }
+        ];
+
+        let phase1Score = 0;
+        let phase2Score = 0;
+        let draggedCard = null;
+
+        function shuffle(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function createCard(event) {
+            const card = document.createElement('div');
+            card.className = 'event-card';
+            card.draggable = true;
+            card.dataset.eventId = event.id;
+            card.dataset.order = event.order;
+            card.textContent = event.text;
+            
+            card.addEventListener('dragstart', (e) => {
+                if (!card.classList.contains('placed')) {
+                    draggedCard = card;
+                    card.classList.add('dragging');
+                }
+            });
+            
+            card.addEventListener('dragend', () => {
+                card.classList.remove('dragging');
+            });
+            
+            return card;
+        }
+
+        function createDropSlot(number) {
+            const slot = document.createElement('div');
+            slot.className = 'drop-slot';
+            slot.dataset.number = number;
+            
+            slot.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                slot.classList.add('drag-over');
+            });
+            
+            slot.addEventListener('dragleave', () => {
+                slot.classList.remove('drag-over');
+            });
+            
+            slot.addEventListener('drop', (e) => {
+                e.preventDefault();
+                slot.classList.remove('drag-over');
+                
+                if (draggedCard && !slot.classList.contains('has-card')) {
+                    const clone = draggedCard.cloneNode(true);
+                    clone.draggable = true;
+                    
+                    clone.addEventListener('dragstart', (e) => {
+                        draggedCard = clone;
+                        clone.classList.add('dragging');
+                    });
+                    
+                    clone.addEventListener('dragend', () => {
+                        clone.classList.remove('dragging');
+                    });
+                    
+                    clone.addEventListener('click', () => {
+                        slot.removeChild(clone);
+                        slot.classList.remove('has-card');
+                        draggedCard.classList.remove('placed');
+                        checkAllPlaced();
+                    });
+                    
+                    slot.appendChild(clone);
+                    slot.classList.add('has-card');
+                    draggedCard.classList.add('placed');
+                    checkAllPlaced();
+                }
+            });
+            
+            return slot;
+        }
+
+        function startPhase1() {
+            document.querySelector('.intro-page').classList.remove('active');
+            document.getElementById('phase1Page').classList.add('active');
+            
+            const cardsContainer = document.getElementById('phase1Cards');
+            const timelineContainer = document.getElementById('phase1Timeline');
+            
+            shuffle(phase1Events).forEach(event => {
+                cardsContainer.appendChild(createCard(event));
+            });
+            
+            for (let i = 1; i <= 5; i++) {
+                timelineContainer.appendChild(createDropSlot(i));
+            }
+        }
+
+        function checkAllPlaced() {
+            const currentPage = document.querySelector('.game-page.active');
+            const timeline = currentPage.querySelector('.timeline-area');
+            const slots = timeline.querySelectorAll('.drop-slot');
+            const allFilled = Array.from(slots).every(slot => slot.classList.contains('has-card'));
+            
+            const verifyBtn = currentPage.querySelector('.btn-verify');
+            verifyBtn.disabled = !allFilled;
+        }
+
+        function verifyPhase1() {
+            const timeline = document.getElementById('phase1Timeline');
+            const slots = timeline.querySelectorAll('.drop-slot');
+            let correct = 0;
+            
+            slots.forEach((slot, index) => {
+                const card = slot.querySelector('.event-card');
+                if (card && parseInt(card.dataset.order) === index + 1) {
+                    correct++;
+                }
+            });
+            
+            phase1Score = correct;
+            
+            const feedback = document.getElementById('feedback1');
+            feedback.classList.add('show');
+            
+            if (correct === 5) {
+                feedback.className = 'feedback-area show correct';
+                feedback.innerHTML = `
+                    <h3>✅ Perfetto! Sequenza Corretta</h3>
+                    <p>Hai ordinato correttamente tutti i passaggi della fase di azioni immediate. Questa sequenza rispetta il protocollo SOLAS per emergenze MOB.</p>
+                    <div class="controls" style="margin-top:15px;">
+                        <button class="btn-next" onclick="startPhase2()">➡️ Procedi alla Fase 2</button>
+                    </div>
+                `;
+            } else {
+                feedback.className = 'feedback-area show partial';
+                feedback.innerHTML = `
+                    <h3>⚠️ Sequenza Non Corretta (${correct}/5)</h3>
+                    <p><strong>Sequenza corretta delle Azioni Immediate:</strong></p>
+                    <ol class="feedback-list">
+                        ${phase1Events.map(e => `<li>${e.text}</li>`).join('')}
+                    </ol>
+                    <div class="controls" style="margin-top:15px;">
+                        <button class="btn-restart" onclick="location.reload()">🔄 Riprova</button>
+                        <button class="btn-next" onclick="startPhase2()">➡️ Procedi comunque</button>
+                    </div>
+                `;
+            }
+        }
+
+        function startPhase2() {
+            document.getElementById('phase1Page').classList.remove('active');
+            document.getElementById('phase2Page').classList.add('active');
+            
+            const cardsContainer = document.getElementById('phase2Cards');
+            const timelineContainer = document.getElementById('phase2Timeline');
+            
+            shuffle(phase2Events).forEach(event => {
+                cardsContainer.appendChild(createCard(event));
+            });
+            
+            for (let i = 1; i <= 5; i++) {
+                timelineContainer.appendChild(createDropSlot(i));
+            }
+        }
+
+        function verifyPhase2() {
+            const timeline = document.getElementById('phase2Timeline');
+            const slots = timeline.querySelectorAll('.drop-slot');
+            let correct = 0;
+            
+            slots.forEach((slot, index) => {
+                const card = slot.querySelector('.event-card');
+                if (card && parseInt(card.dataset.order) === index + 6) {
+                    correct++;
+                }
+            });
+            
+            phase2Score = correct;
+            showFinalResults();
+        }
+
+        function showFinalResults() {
+            document.getElementById('phase2Page').classList.remove('active');
+            const resultPage = document.querySelector('.result-page');
+            resultPage.classList.add('active');
+            
+            const total = phase1Score + phase2Score;
+            const percentage = Math.round((total / 10) * 100);
+            
+            document.getElementById('score1').textContent = phase1Score;
+            document.getElementById('score2').textContent = phase2Score;
+            document.getElementById('scoreTotal').textContent = total;
+            document.getElementById('scorePercent').textContent = percentage;
+            
+            if (percentage === 100) {
+                resultPage.classList.add('pass');
+                document.getElementById('resultTitle').textContent = '🎉 Eccellente!';
+                document.getElementById('resultMessage').textContent = 'Conosci perfettamente la procedura MOB. Sei pronto a gestire un\'emergenza reale!';
+            } else if (percentage >= 80) {
+                resultPage.classList.add('pass');
+                document.getElementById('resultTitle').textContent = '✅ Buon Risultato';
+                document.getElementById('resultMessage').textContent = 'Hai una buona conoscenza della procedura. Rivedi i passaggi sbagliati per perfezionare.';
+            } else {
+                resultPage.classList.add('fail');
+                document.getElementById('resultTitle').textContent = '⚠️ Da Migliorare';
+                document.getElementById('resultMessage').textContent = 'È importante memorizzare bene la sequenza corretta. Riprova per consolidare la procedura salvavita.';
+            }
+        }
+    </script>
+</body>
+</html>
